@@ -45,8 +45,8 @@
   <div id="menu" class="overlay show">
     <h1>Escolhe a banda desenhada</h1>
     <div class="row">
-      <button onclick="start('CIBERSECURITY')">BD 1: Fator Humano (Ciber)</button>
-      <button onclick="start('INOVATION')">BD 2: Protege Química (Inovação)</button>
+      <button onclick="start('CIBERSECURITY')">BD Cybersecurity: Human Factor</button>
+      <button onclick="start('INOVATION')">BD Inovation: Incubator</button>
     </div>
   </div>
   <div id="choice" class="overlay"><h2 id="q"></h2><div class="row" id="opts"></div></div>
@@ -73,8 +73,8 @@ const STORY = {
         choice: {
           q: "Does Hugo try to force the breach anyway?",
           opts: [
-            { t: "Sim (Rota AA)", next: "aa" },
-            { t: "Não (Rota AB)", next: "ab" }
+            { t: "Yes", next: "aa" },
+            { t: "No", next: "ab" }
           ]
         }
       },
@@ -83,25 +83,25 @@ const STORY = {
         choice: {
           q: "Do they shut down the channel immediately?",
           opts: [
-            { t: "Sim (Rota BA)", next: "ba" },
-            { t: "Não (Rota BB)", next: "bb" }
+            { t: "Yes", next: "ba" },
+            { t: "No", next: "bb" }
           ]
         }
       },
       aa: {
-        video: "BD Ciber/rotaAA.mp4",
+        video: "BD Ciber/rotaAa.mp4",
         final: { good: false, t: "Final AA: Confronto e detenção", x: "O CIBERMORRO bloqueia a sessão e o Hugo é intercetado na sala de servidores.", retry: "a" }
       },
       ab: {
-        video: "BD Ciber/rotaAB.mp4",
+        video: "BD Ciber/rotaAb.mp4",
         final: { good: true, t: "Final AB: Contenção remota", x: "A sessão é cortada sem confronto físico e a ameaça fica contida.", retry: "a" }
       },
       ba: {
-        video: "BD Ciber/rotaBA.mp4",
+        video: "BD Ciber/rotaBa.mp4",
         final: { good: true, t: "Final BA: Isolamento imediato", x: "Canal isolado a tempo, sem exfiltração de dados.", retry: "b" }
       },
       bb: {
-        video: "BD Ciber/rotaBB.mp4",
+        video: "BD Ciber/rotaBb.mp4",
         final: { good: true, t: "Final BB: Rastreio controlado", x: "Monitorização ativa expõe a rede do recrutador antes do corte final.", retry: "b" }
       }
     }
