@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<title>BD Interativa</title>
+<title>Bandas Desenhadas</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:#0b0f1a;color:#fff;font-family:Segoe UI,Arial,sans-serif;height:100vh;display:flex;align-items:center;justify-content:center}
@@ -33,7 +33,7 @@
 <body>
 <div id="stage">
   <video id="v" playsinline></video>
-  <button id="home" onclick="goMenu()">⌂ Início</button>
+  <button id="home" onclick="goMenu()">⌂ Menu</button>
   <div id="bar">
     <button id="pp">⏸</button>
     <span id="tm">0:00 / 0:00</span>
@@ -43,7 +43,7 @@
     <button id="fs">⛶</button>
   </div>
   <div id="menu" class="overlay show">
-    <h1>Escolhe a banda desenhada</h1>
+    <h1>Choose one comic:</h1>
     <div class="row">
       <button onclick="start('CIBERSECURITY')">BD Cybersecurity: Human Factor</button>
       <button onclick="start('INOVATION')">BD Inovation: Incubator</button>
@@ -114,8 +114,8 @@ const STORY = {
         choice: {
           q: "Do they join the incubator?",
           opts: [
-            { t: "Sim (Rota A)", next: "a" },
-            { t: "Não (Rota B)", next: "b" }
+            { t: "Sim", next: "a" },
+            { t: "Não", next: "b" }
           ]
         }
       },
@@ -124,8 +124,8 @@ const STORY = {
         choice: {
           q: "Do they scale up for the market and summit?",
           opts: [
-            { t: "Sim (Rota AA)", next: "aa" },
-            { t: "Não (Rota AB)", next: "ab" }
+            { t: "Sim", next: "aa" },
+            { t: "Não", next: "ab" }
           ]
         }
       },
@@ -134,26 +134,22 @@ const STORY = {
         choice: {
           q: "Do they license the formula to the industry?",
           opts: [
-            { t: "Sim (Rota BA)", next: "ba" },
-            { t: "Não (Rota BB)", next: "bb" }
+            { t: "Sim", next: "ba" },
+            { t: "Não", next: "bb" }
           ]
         }
       },
       aa: {
         video: "BD Inov/rotaAA.mp4",
-        final: { good: true, t: "Final AA: Escala e impacto", x: "Validação no campo, prémio no Gramado Summit e crescimento em rede.", retry: "a" }
       },
       ab: {
         video: "BD Inov/rotaAB.mp4",
-        final: { good: true, t: "Final AB: Diversificação científica", x: "A matriz é adaptada a outros cultivos antes da expansão comercial.", retry: "a" }
       },
       ba: {
         video: "BD Inov/rotaBA.mp4",
-        final: { good: true, t: "Final BA: Licenciamento industrial", x: "Chegada rápida ao campo com a AgroCorp, mas menor controlo estratégico.", retry: "b" }
       },
       bb: {
         video: "BD Inov/rotaBB.mp4",
-        final: { good: true, t: "Final BB: Patente e rigor clínico", x: "Controlo exclusivo na UNISC/CEPOB com INPI e ANVISA, mas adoção mais lenta.", retry: "b" }
       }
     }
   }
