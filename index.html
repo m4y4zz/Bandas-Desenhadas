@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>BD Interativa</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b0f1a;color:#fff;font-family:Segoe UI,Arial,sans-serif;height:100vh;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:min(96vw,170vh);aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 10px 50px #000}
+  video{width:100%;height:100%;object-fit:contain;background:#000}
+  .overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;background:rgba(5,8,18,.72);z-index:3}
+  .overlay.show{display:flex}
+  h1{margin:0 0 6px;font-size:clamp(22px,3.2vw,44px)}
+  h2{margin:0 0 10px;font-size:clamp(18px,2.4vw,32px)}
+  p{margin:0;max-width:740px;font-size:clamp(14px,1.6vw,22px);opacity:.92}
+  button{cursor:pointer;border:0;border-radius:12px;padding:14px 28px;font-size:clamp(14px,1.6vw,22px);color:#fff;background:#2563eb;transition:.15s}
+  button:hover{background:#3b82f6;transform:scale(1.04)}
+  button.alt{background:#374151}
+  .row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+  #final.bom h2{color:#4ade80} #final.mau h2{color:#f87171}
+  #bar{display:none;position:absolute;left:0;right:0;bottom:0;z-index:5;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));opacity:0;transition:.2s;pointer-events:none}
+  #stage.active #bar{opacity:1;pointer-events:auto}
+  #stage:not(.active){cursor:none}
+  #bar button{padding:6px 12px;font-size:16px;border-radius:8px}
+  #bar span{font-size:14px;min-width:90px}
+  #seek{flex:1}
+  #vol{width:90px}
+  #stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+  #home{display:none;position:absolute;top:12px;left:12px;z-index:6;padding:8px 16px;font-size:15px;border-radius:10px;background:rgba(55,65,81,.85)}
+  #home:hover{background:#2563eb}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="v" playsinline></video>
+  <button id="home" onclick="goMenu()">⌂ Início</button>
+  <div id="bar">
+    <button id="pp">⏸</button>
+    <span id="tm">0:00 / 0:00</span>
+    <input type="range" id="seek" min="0" max="1000" value="0">
+    <button id="mute">🔊</button>
+    <input type="range" id="vol" min="0" max="1" step="0.05" value="1">
+    <button id="fs">⛶</button>
+  </div>
+  <div id="menu" class="overlay show">
+    <h1>Escolhe a banda desenhada</h1>
+    <div class="row">
+      <button onclick="start('CIBERSECURITY')">BD 1: Fator Humano (Ciber)</button>
+      <button onclick="start('INOVATION')">BD 2: Protege Química (Inovação)</button>
+    </div>
+  </div>
+  <div id="choice" class="overlay"><h2 id="q"></h2><div class="row" id="opts"></div></div>
+  <div id="final" class="overlay"><h2 id="ft"></h2><p id="fx"></p><div class="row" id="fb"></div></div>
+</div>
+
+<script>
+const STORY = {
+  CIBERSECURITY: {
+    start: "p1",
+    nodes: {
+      p1: {
+        video: "BD Ciber/parte 1.mp4",
+        choice: {
+          q: "Does Hugo execute the attack?",
+          opts: [
+            { t: "Sim (Rota A)", next: "a" },
+            { t: "Não (Rota B)", next: "b" }
+          ]
+        }
+      },
+      a: {
+        video: "BD Ciber/rotaA.mp4",
+        choice: {
+          q: "Does Hugo try to force the breach anyway?",
+          opts: [
+            { t: "Sim (Rota AA)", next: "aa" },
+            { t: "Não (Rota AB)", next: "ab" }
+          ]
+        }
+      },
+      b: {
+        video: "BD Ciber/rotaB.mp4",
+        choice: {
+          q: "Do they shut down the channel immediately?",
+          opts: [
+            { t: "Sim (Rota BA)", next: "ba" },
+            { t: "Não (Rota BB)", next: "bb" }
+          ]
+        }
+      },
+      aa: {
+        video: "BD Ciber/rotaAA.mp4",
+        final: { good: false, t: "Final AA: Confronto e detenção", x: "O CIBERMORRO bloqueia a sessão e o Hugo é intercetado na sala de servidores.", retry: "a" }
+      },
+      ab: {
+        video: "BD Ciber/rotaAB.mp4",
+        final: { good: true, t: "Final AB: Contenção remota", x: "A sessão é cortada sem confronto físico e a ameaça fica contida.", retry: "a" }
+      },
+      ba: {
+        video: "BD Ciber/rotaBA.mp4",
+        final: { good: true, t: "Final BA: Isolamento imediato", x: "Canal isolado a tempo, sem exfiltração de dados.", retry: "b" }
+      },
+      bb: {
+        video: "BD Ciber/rotaBB.mp4",
+        final: { good: true, t: "Final BB: Rastreio controlado", x: "Monitorização ativa expõe a rede do recrutador antes do corte final.", retry: "b" }
+      }
+    }
+  },
+  INOVATION: {
+    start: "p1",
+    nodes: {
+      p1: {
+        video: "BD Inov/parte 1.mp4",
+        choice: {
+          q: "Do they join the incubator?",
+          opts: [
+            { t: "Sim (Rota A)", next: "a" },
+            { t: "Não (Rota B)", next: "b" }
+          ]
+        }
+      },
+      a: {
+        video: "BD Inov/rotaA.mp4",
+        choice: {
+          q: "Do they scale up for the market and summit?",
+          opts: [
+            { t: "Sim (Rota AA)", next: "aa" },
+            { t: "Não (Rota AB)", next: "ab" }
+          ]
+        }
+      },
+      b: {
+        video: "BD Inov/rotaB.mp4",
+        choice: {
+          q: "Do they license the formula to the industry?",
+          opts: [
+            { t: "Sim (Rota BA)", next: "ba" },
+            { t: "Não (Rota BB)", next: "bb" }
+          ]
+        }
+      },
+      aa: {
+        video: "BD Inov/rotaAA.mp4",
+        final: { good: true, t: "Final AA: Escala e impacto", x: "Validação no campo, prémio no Gramado Summit e crescimento em rede.", retry: "a" }
+      },
+      ab: {
+        video: "BD Inov/rotaAB.mp4",
+        final: { good: true, t: "Final AB: Diversificação científica", x: "A matriz é adaptada a outros cultivos antes da expansão comercial.", retry: "a" }
+      },
+      ba: {
+        video: "BD Inov/rotaBA.mp4",
+        final: { good: true, t: "Final BA: Licenciamento industrial", x: "Chegada rápida ao campo com a AgroCorp, mas menor controlo estratégico.", retry: "b" }
+      },
+      bb: {
+        video: "BD Inov/rotaBB.mp4",
+        final: { good: true, t: "Final BB: Patente e rigor clínico", x: "Controlo exclusivo na UNISC/CEPOB com INPI e ANVISA, mas adoção mais lenta.", retry: "b" }
+      }
+    }
+  }
+};
+
+const v = document.getElementById("v");
+const $ = id => document.getElementById(id);
+let nodes = null, bd = null;
+
+function hide(){ ["menu","choice","final"].forEach(i => $(i).classList.remove("show")); }
+
+function start(name){
+  $("bar").style.display = "flex";
+  $("home").style.display = "block";
+  bd = name;
+  nodes = STORY[name].nodes;
+  play(STORY[name].start, false);
+}
+
+function play(id, onlyChoice){
+  hide();
+  const n = nodes[id];
+  v.onerror = () => {
+    const codigos = {
+      1: "cancelado",
+      2: "erro de rede",
+      3: "ficheiro não descodificável (formato)",
+      4: "ficheiro não encontrado ou formato não suportado"
+    };
+    alert("Não consegui abrir:\n" + n.video + "\n\nMotivo: " + (codigos[v.error && v.error.code] || "desconhecido"));
+  };
+  v.onended = () => showEnd(n);
+  v.src = n.video;
+  if(onlyChoice){
+    v.onloadedmetadata = () => {
+      v.currentTime = Math.max(0, v.duration - 0.05);
+      v.pause();
+      showEnd(n);
+    };
+  } else {
+    v.onloadedmetadata = null;
+    const p = v.play();
+    if(p) p.catch(e => alert("O browser bloqueou o vídeo: " + e.message));
+  }
+}
+
+function showEnd(n){
+  hide();
+  if(n.choice){
+    $("q").textContent = n.choice.q;
+    const box = $("opts");
+    box.innerHTML = "";
+    n.choice.opts.forEach(o => {
+      const b = document.createElement("button");
+      b.textContent = o.t;
+      b.onclick = () => play(o.next, false);
+      box.appendChild(b);
+    });
+    $("choice").classList.add("show");
+  } else if(n.final){
+    const f = n.final;
+    $("final").className = "overlay show " + (f.good ? "bom" : "mau");
+    $("ft").textContent = f.t;
+    $("fx").textContent = f.x;
+    const fb = $("fb");
+    fb.innerHTML = "";
+    if(f.retry){
+      const r = document.createElement("button");
+      r.textContent = "Tentar escolha anterior";
+      r.onclick = () => play(f.retry, true);
+      fb.appendChild(r);
+    }
+    const m = document.createElement("button");
+    m.className = "alt";
+    m.textContent = "Voltar ao menu";
+    m.onclick = goMenu;
+    fb.appendChild(m);
+  }
+}
+
+const pp=$("pp"), seek=$("seek"), vol=$("vol"), tm=$("tm"), mute=$("mute"), fs=$("fs");
+const fmt = s => Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+
+pp.onclick = () => v.paused ? v.play() : v.pause();
+v.addEventListener("click", () => v.paused ? v.play() : v.pause());
+v.addEventListener("play",  () => pp.textContent = "⏸");
+v.addEventListener("pause", () => pp.textContent = "▶");
+
+v.addEventListener("timeupdate", () => {
+  if(v.duration){
+    seek.value = v.currentTime / v.duration * 1000;
+    tm.textContent = fmt(v.currentTime) + " / " + fmt(v.duration);
+  }
+});
+seek.oninput = () => { if(v.duration) v.currentTime = seek.value / 1000 * v.duration; };
+
+v.addEventListener("seeked", () => {
+  if(v.duration && v.currentTime < v.duration - 0.3){
+    $("choice").classList.remove("show");
+    $("final").classList.remove("show");
+  }
+});
+
+vol.oninput = () => { v.volume = vol.value; v.muted = v.volume == 0; mute.textContent = v.muted ? "🔇" : "🔊"; };
+mute.onclick = () => { v.muted = !v.muted; mute.textContent = v.muted ? "🔇" : "🔊"; };
+
+fs.onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("stage").requestFullscreen();
+document.addEventListener("keydown", e => {
+  if(e.key === "f") fs.onclick();
+  if(e.key === " "){ e.preventDefault(); pp.onclick(); }
+  if(e.key === "ArrowRight") v.currentTime += 2;
+  if(e.key === "ArrowLeft")  v.currentTime -= 2;
+});
+
+const stage = $("stage");
+let idleTimer;
+function wake(){
+  stage.classList.add("active");
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => stage.classList.remove("active"), 2500);
+}
+stage.addEventListener("mousemove", wake);
+stage.addEventListener("click", wake);
+document.addEventListener("keydown", wake);
+
+function goMenu(){
+  v.pause();
+  hide();
+  $("bar").style.display = "none";
+  $("home").style.display = "none";
+  $("menu").classList.add("show");
+}
+</script>
+</body>
+</html>
